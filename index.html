@@ -1,0 +1,232 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="dark" data-density="cozy" data-motion="normal">
+    <nav class="main-nav glass-card">
+        <div class="nav-container">
+            <a href="index.html" class="nav-brand">📝 To-Do App</a>
+            <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+                <span class="hamburger"></span>
+            </button>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="about.html">About</a>
+                <a href="contact.html">Contact</a>
+            </div>
+        </div>
+    </nav>
+    <div class="container main-content">
+        <h1>My To-Do List</h1>
+        <div class="task-form glass-card">
+            <div class="input-area">
+                <input type="text" id="task-input" placeholder="Add a new task title...">
+                <div class="validation-message" id="task-input-error"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="task-start-date">Start Date</label>
+                    <input type="date" id="task-start-date">
+                </div>
+                <div class="form-group">
+                    <label for="task-due-date">Due Date & Time</label>
+                    <div class="date-time-group">
+                        <input type="date" id="task-due-date">
+                        <input type="time" id="task-due-time">
+                    </div>
+                    <div class="date-suggestions">
+                        <button type="button" class="date-suggestion-btn" data-day-offset="0">Today</button>
+                        <button type="button" class="date-suggestion-btn" data-day-offset="1">Tomorrow</button>
+                        <button type="button" class="date-suggestion-btn" data-day-offset="7">Next Week</button>
+                    </div>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="task-priority">Priority</label>
+                    <select id="task-priority">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="task-energy">Energy/Difficulty</label>
+                    <select id="task-energy">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="task-tags">Tags (comma-separated)</label>
+                <input type="text" id="task-tags" placeholder="e.g., work, personal, urgent">
+            </div>
+            <div class="form-group">
+                <label for="subtask-input">Subtasks</label>
+                <div class="subtask-form">
+                    <input type="text" id="subtask-input" placeholder="Add a subtask and press Enter...">
+                </div>
+                <ul id="subtask-list-form" class="subtask-list-form">
+                    <!-- Subtasks to be added will appear here -->
+                </ul>
+            </div>
+            <div class="form-group">
+                <label for="task-progress">Progress: <span id="progress-value">0</span>%</label>
+                <input type="range" id="task-progress" min="0" max="100" value="0">
+            </div>
+            <textarea id="task-notes" placeholder="Add notes..."></textarea>
+            <button id="add-task-btn">Add</button>
+        </div>
+        <div class="view-controls">
+            <input type="search" id="search-input" placeholder="Search tasks...">
+            <div class="filter-buttons">
+                <button id="enter-focus-mode" class="filter-btn">🎯 Focus</button>
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="today">Today</button>
+                <button class="filter-btn" data-filter="overdue">Overdue</button>
+                <button class="filter-btn" data-filter="trash">Trash</button>
+            </div>
+            <div id="tag-filters" class="tag-filters">
+                <!-- Tag filters will be dynamically inserted here -->
+            </div>
+        </div>
+        <div id="task-list-container">
+            <ul id="task-list"></ul>
+            <div id="empty-state" class="empty-state glass-card" style="display: none;">
+                <div class="empty-state-icon">📝</div>
+                <h3>Your list is empty!</h3>
+                <p>Add a task above to get started.</p>
+            </div>
+        </div>
+
+        <div class="stats-container glass-card" role="region" aria-labelledby="stats-heading">
+            <h3 id="stats-heading" class="visually-hidden">User Stats</h3>
+            <div class="stat-item">
+                <span class="stat-label">Level</span>
+                <span id="level-display" class="stat-value">1</span>
+            </div>
+            <div class="xp-bar-container" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="xp-label-text">
+                <div id="xp-bar" class="xp-bar"></div>
+                <span id="xp-display" class="xp-label" aria-hidden="true">0 / 100 XP</span>
+                <span id="xp-label-text" class="visually-hidden">Experience Points</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Streak</span>
+                <span id="streak-display" class="stat-value">🔥 0</span>
+            </div>
+            <button id="achievements-btn" class="action-btn" aria-label="Achievements">🏆</button>
+            <button id="analytics-btn" class="action-btn" aria-label="Analytics">📊</button>
+            <button id="briefing-btn" class="action-btn" aria-label="Daily Briefing">☀️</button>
+        </div>
+
+        <div class="settings-panel glass-card">
+            <button id="settings-toggle" class="settings-toggle-btn" aria-expanded="false" aria-controls="settings-content">Settings ▼</button>
+            <div id="settings-content" class="settings-content" style="display: none;">
+                <div class="form-group">
+                    <label>Theme</label>
+                    <div class="setting-options">
+                        <button class="setting-btn" data-setting="theme" data-value="dark">Dark</button>
+                        <button class="setting-btn" data-setting="theme" data-value="light">Light</button>
+                        <button class="setting-btn" data-setting="theme" data-value="amoled">AMOLED</button>
+                        <button class="setting-btn" data-setting="theme" data-value="contrast">Contrast</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Density</label>
+                    <div class="setting-options">
+                        <button class="setting-btn" data-setting="density" data-value="cozy">Cozy</button>
+                        <button class="setting-btn" data-setting="density" data-value="compact">Compact</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Motion</label>
+                    <div class="setting-options">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="reduce-motion-toggle">
+                            <span class="slider"></span>
+                        </label>
+                        <span>Reduce Motion</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Data</label>
+                    <div class="setting-options">
+                        <button id="export-data-btn" class="setting-btn">Export Data</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Achievements Modal -->
+    <div id="achievements-modal" class="modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-content glass-card">
+            <button id="modal-close" class="modal-close" aria-label="Close achievements modal">&times;</button>
+            <h2 id="modal-title">Achievements</h2>
+            <div id="achievements-grid" class="achievements-grid"></div>
+        </div>
+    </div>
+    <!-- Analytics Modal -->
+    <div id="analytics-modal" class="modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="analytics-title">
+        <div class="modal-content glass-card">
+            <button id="analytics-modal-close" class="modal-close" aria-label="Close analytics modal">&times;</button>
+            <h2 id="analytics-title">Productivity Analytics</h2>
+            <div class="chart-container">
+                <h3>Task Completion (Last 7 Days)</h3>
+                <div id="completion-chart" class="chart"></div>
+            </div>
+            <div class="chart-container">
+                <h3>Tasks by Category</h3>
+                <div id="category-chart" class="chart"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Briefing Modal -->
+    <div id="briefing-modal" class="modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="briefing-title">
+        <div class="modal-content glass-card">
+            <button id="briefing-modal-close" class="modal-close" aria-label="Close daily briefing modal">&times;</button>
+            <h2 id="briefing-title">Your Daily Briefing</h2>
+            <div id="briefing-content" class="briefing-content"></div>
+        </div>
+    </div>
+
+    <!-- Zen Focus Mode -->
+    <div id="focus-mode" style="display: none;">
+        <div id="focus-task-content"></div>
+        <button id="exit-focus-btn">Exit Focus</button>
+    </div>
+
+    <!-- Command Palette -->
+    <div id="command-palette" class="modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+        <div class="command-palette-content glass-card">
+            <h2 id="cp-title" class="visually-hidden">Command Palette</h2>
+            <input type="text" id="cp-input" placeholder="Type a command...">
+            <ul id="cp-results"></ul>
+        </div>
+    </div>
+
+    <!-- For screen reader announcements -->
+    <div class="visually-hidden" id="sr-announcer" aria-live="polite" aria-atomic="true"></div>
+
+    <footer class="main-footer">
+        <a href="about.html">About Us</a>
+        <span>&nbsp;•&nbsp;</span>
+        <a href="contact.html">Contact Us</a>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top-btn" class="back-to-top" title="Go to top">↑</button>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
